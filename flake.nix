@@ -36,7 +36,19 @@
         removeReferences = [ "gnumake-static" "gnumake-x86_64-w64-mingw32" ];
       };
 
-      build = pkgs: pkgs.pkgsStatic.gnumake;
+      # Upstream's Perl suite, minus six scripts: features/load and
+      # features/loadapi need dlopen, which a static binary lacks; the other
+      # four expect the default SHELL to be /bin/sh, which nixpkgs' purity
+      # patch makes `sh` from PATH (and some of them empty PATH).
+      build = pkgs: pkgs.pkgsStatic.gnumake.overrideAttrs (old: {
+        doCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+        nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [ pkgs.buildPackages.perl ];
+        preCheck = ''
+          tests=$(cd tests/scripts && find . -mindepth 2 -type f | sed 's|^\./||' | sort \
+            | grep -vxE 'features/load|features/loadapi|features/targetvars|functions/shell|misc/general4|variables/SHELL')
+          checkFlagsArray+=("MAKETESTFLAGS=$(echo $tests)")
+        '';
+      });
       # Mingw quirk: src/job.c:378 calls `O (fatal, NILF, error_string)` (a
       # fatal-error macro whose argument is a *runtime* string), which trips
       # -Werror=format-security under mingw cross. Demoting it to a warning
