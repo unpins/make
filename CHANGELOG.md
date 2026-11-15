@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- GNU make's test suite now runs on every native build (1334 tests), so a
+  regression fails the build instead of shipping.
+
 ## [4.4.1-2] - 2026-09-26
 
 ### Changed
