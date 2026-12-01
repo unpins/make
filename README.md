@@ -48,7 +48,6 @@ The [Releases](https://github.com/unpins/make/releases) page has standalone bina
 
 ## Build notes
 
-- **Windows:** a single `make.exe` targeting the mingw-w64 runtime.
 - **As in nixpkgs:** the default `SHELL` is `sh` found on `PATH`, not `/bin/sh` (outside Windows); `.INCLUDE_DIRS` has no `/usr/include` or `/usr/local/include` (use `-I`); and `-lfoo` prerequisites are not searched for in `/lib` and `/usr/lib`.
 - **Not included:** `$(guile …)` (off in nixpkgs); translated messages, so messages are in English; `load` in the Linux binary, which as a self-contained binary cannot load shared objects (`Dynamic loading not supported`).
 - **Tests:** GNU make's test suite runs on native builds (0 failures under static-musl) and is skipped on cross targets the build host can't execute. Six of its 136 test scripts are left out: `features/load` and `features/loadapi` (no dynamic loading) and four that expect `/bin/sh` as the default shell.
